@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seleraku — 10 Makanan Unik Dunia & Resep Mudah</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .ingredient-check:checked + span {
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    @media print {
+      body * { visibility: hidden !important; }
+      #recipe-modal, #recipe-modal * { visibility: visible !important; }
+      #recipe-modal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: white !important;
+        color: black !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 dark:bg-stone-950 dark:text-stone-100 min-h-screen flex flex-col font-sans transition-colors duration-200">
+
+  <!-- ================= TOAST NOTIFIKASI SEDERHANA ================= -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 px-5 py-3 rounded-2xl bg-stone-900 text-white dark:bg-white dark:text-stone-900 shadow-xl text-sm font-bold">
+    <span id="toast-text">Notifikasi</span>
+  </div>
+
+  <!-- ================= NAVBAR SEDERHANA & BERSIH ================= -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Logo -->
+      <button type="button" onclick="resetFilter()" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center text-white text-lg shadow-sm">
+          👨‍🍳
+        </div>
+        <div>
+          <span class="font-serif text-xl font-extrabold text-stone-900 dark:text-white leading-none block">Seleraku.</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-brand-500">10 Kuliner Negara</span>
+        </div>
+      </button>
+
+      <!-- Search Input -->
+      <div class="flex-1 max-w-md mx-2">
+        <input 
+          type="text" 
+          id="search-input" 
+          oninput="renderAll()"
+          placeholder="🔍 Cari makanan atau negara (misal: Jepang, Peru)..." 
+          class="w-full px-4 py-2 rounded-full bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm focus:outline-none focus:border-brand-500"
+        >
+      </div>
+
+      <!-- Tombol Aksi Cepat -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleFavView()" id="btn-fav-filter" class="px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-bold flex items-center gap-1.5">
+          <span>❤️ Favorit</span>
+          <span id="fav-count" class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">0</span>
+        </button>
+
+        <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 text-sm" title="Ganti Tema">
+          🌓
+        </button>
+
+        <button type="button" onclick="openAddModal()" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm">
+          + Tambah Resep
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= KONTEN UTAMA ================= -->
+  <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Banner Ringkas -->
+    <section class="rounded-3xl bg-gradient-to-r from-stone-900 via-stone-800 to-amber-950 text-white p-6 sm:p-8 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="space-y-2 max-w-xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-brand-500 text-white text-[11px] font-bold uppercase tracking-wider">
+          ✨ Edisi 10 Negara Dunia
+        </span>
+        <h1 class="font-serif text-2xl sm:text-3xl font-bold leading-snug">
+          10 Makanan Unik dari Masing-Masing Negara Beserta Resep & Cara Buatnya
+        </h1>
+        <p class="text-stone-300 text-xs sm:text-sm leading-relaxed">
+          Pilih bendera negara di bawah atau klik kartu makanan untuk melihat foto langkah pembuatan dan takaran bahan yang akurat.
+        </p>
+      </div>
+      <button type="button" onclick="openRandomRecipe()" class="px-5 py-3 rounded-2xl bg-white text-stone-900 hover:bg-brand-50 font-bold text-xs sm:text-sm shrink-0 shadow transition-all">
+        🎲 Pilihkan Resep Acak
+      </button>
+    </section>
+
+    <!-- Filter 10 Bendera Negara -->
+    <section class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-stone-400">Pilih Negara Asal Makanan:</h2>
+        <button type="button" onclick="resetFilter()" class="text-xs text-brand-500 font-bold hover:underline">Tampilkan Semua (10)</button>
+      </div>
+      <div id="country-buttons" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+    </section>
+
+    <!-- Grid Kartu Makanan -->
+    <section>
+      <div id="recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Jika Pencarian Kosong -->
+      <div id="empty-box" class="hidden py-16 text-center bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800">
+        <p class="text-base font-bold mb-1">Makanan tidak ditemukan</p>
+        <p class="text-xs text-stone-400 mb-4">Coba kata kunci lain atau tampilkan kembali semua negara.</p>
+        <button type="button" onclick="resetFilter()" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold">
+          Tampilkan Semua Makanan
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL DETAIL RESEP & CARA MEMBUAT ================= -->
+  <div id="recipe-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white dark:bg-stone-900 w-full max-w-4xl rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden my-auto flex flex-col max-h-[92vh]">
+      
+      <!-- Header Modal -->
+      <div class="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between bg-stone-50 dark:bg-stone-900 no-print">
+        <div class="flex items-center gap-2">
+          <span id="detail-country" class="px-3 py-1 rounded-full bg-stone-900 text-white dark:bg-white dark:text-stone-900 text-xs font-bold"></span>
+          <span id="detail-time" class="px-3 py-1 rounded-full bg-brand-50 dark:bg-stone-800 text-brand-600 dark:text-brand-400 text-xs font-bold"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-stone-200/70 dark:bg-stone-800 text-xs font-bold hover:bg-stone-300">
+            🖨️ Cetak Resep
+          </button>
+          <button type="button" onclick="closeRecipeModal()" class="w-8 h-8 rounded-xl bg-stone-200 dark:bg-stone-800 font-bold text-sm hover:bg-rose-500 hover:text-white transition-colors">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Isi Detail Resep -->
+      <div class="p-5 sm:p-7 overflow-y-auto space-y-7">
+        
+        <!-- Foto Utama & Info Keunikan -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-stone-200 dark:bg-stone-800 shadow">
+            <img id="detail-img" src="" alt="Foto Makanan" class="w-full h-full object-cover">
+          </div>
+          <div class="space-y-3.5">
+            <h2 id="detail-title" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white leading-tight"></h2>
+            
+            <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+              <strong class="block mb-0.5 text-amber-600 dark:text-amber-400 uppercase">🌟 Keunikan Makanan Ini:</strong>
+              <span id="detail-unique"></span>
+            </div>
+
+            <!-- Pengatur Porsi Otomatis -->
+            <div class="p-3.5 rounded-2xl bg-stone-100 dark:bg-stone-800 flex items-center justify-between no-print">
+              <div>
+                <span class="text-xs font-bold block">Ubah Porsi Masakan</span>
+                <span class="text-[11px] text-stone-400">Takaran bahan menyesuaikan otomatis</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button type="button" onclick="changePortion(-1)" class="w-8 h-8 rounded-xl bg-white dark:bg-stone-700 font-bold shadow hover:bg-brand-500 hover:text-white">-</button>
+                <span id="detail-portion" class="font-bold text-sm min-w-[55px] text-center">2 Porsi</span>
+                <button type="button" onclick="changePortion(1)" class="w-8 h-8 rounded-xl bg-white dark:bg-stone-700 font-bold shadow hover:bg-brand-500 hover:text-white">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bahan & Langkah Cara Membuat -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 pt-4 border-t border-stone-200 dark:border-stone-800">
+          
+          <!-- Kolom Bahan-Bahan (4 Kolom) -->
+          <div class="lg:col-span-4 space-y-3">
+            <h3 class="font-serif text-lg font-bold">🛒 Bahan-Bahan</h3>
+            <p class="text-[11px] text-stone-400">Centang bahan yang sudah disiapkan:</p>
+            <ul id="detail-ingredients" class="space-y-2 text-xs sm:text-sm"></ul>
+          </div>
+
+          <!-- Kolom Cara Membuat Berfoto (8 Kolom) -->
+          <div class="lg:col-span-8 space-y-4">
+            <h3 class="font-serif text-lg font-bold">👩‍🍳 Cara Membuat Langkah demi Langkah</h3>
+            <div id="detail-steps" class="space-y-4"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= MODAL TAMBAH RESEP BARU (SEDERHANA) ================= -->
+  <div id="add-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-stone-900 w-full max-w-lg rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden my-auto">
+      <div class="p-5 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold">Tambah Makanan Negara Baru</h3>
+        <button type="button" onclick="closeAddModal()" class="text-stone-400 hover:text-stone-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="saveNewRecipe(event)" class="p-5 space-y-3.5 text-xs sm:text-sm max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold block mb-1">Nama Makanan *</label>
+            <input type="text" id="add-title" required placeholder="Contoh: Kimbab Korea" class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700">
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Negara Asal *</label>
+            <input type="text" id="add-country" required placeholder="Contoh: Korea Selatan" class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="font-bold block mb-1">Bendera</label>
+            <input type="text" id="add-flag" value="🌍" class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700">
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Waktu (Menit)</label>
+            <input type="number" id="add-time" value="30" required class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700">
+          </div>
+          <div>
+            <label class="font-bold block mb-1">Porsi</label>
+            <input type="number" id="add-servings" value="2" min="1" required class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700">
+          </div>
+        </div>
+        <div>
+          <label class="font-bold block mb-1">URL Foto Makanan (Opsional)</label>
+          <input type="url" id="add-img" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700">
+        </div>
+        <div>
+          <label class="font-bold block mb-1">Keunikan Makanan *</label>
+          <textarea id="add-unique" required rows="2" placeholder="Ceritakan kenapa makanan ini unik..." class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700"></textarea>
+        </div>
+        <div>
+          <label class="font-bold block mb-1">Bahan-Bahan (1 baris 1 bahan: jumlah satuan nama) *</label>
+          <textarea id="add-ing" required rows="3" placeholder="200 gram Daging Sapi&#10;2 sdm Kecap Asin&#10;1 sdt Minyak Wijen" class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700"></textarea>
+        </div>
+        <div>
+          <label class="font-bold block mb-1">Cara Membuat (1 baris 1 langkah) *</label>
+          <textarea id="add-steps" required rows="3" placeholder="Siapkan dan potong semua bahan.&#10;Tumis bumbu hingga harum lalu masukkan bahan utama.&#10;Angkat dan sajikan hangat." class="w-full px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700"></textarea>
+        </div>
+        <div class="pt-3 flex justify-end gap-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl bg-stone-200 dark:bg-stone-800 font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-500 text-white font-bold">Simpan Makanan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="border-t border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 py-6 mt-12 text-center text-xs text-stone-400">
+    &copy; 2026 <strong>Seleraku</strong> — Koleksi 10 Makanan Unik Negara Dunia Beserta Foto & Resep Lengkap.
+  </footer>
+
+  <!-- ================= SCRIPT UTAMA (SIMPEL, CEPAT & ANTI ERROR) ================= -->
+  <script>
+    /* =========================================================================
+       DATA 10 MAKANAN UNIK DARI 10 NEGARA BERBEDA (FOTO & RESEP AKURAT)
+       ========================================================================= */
+    const TEN_COUNTRY_FOODS = [
+      // 1. INDONESIA
+      {
+        id: "food-indonesia",
+        country: "Indonesia",
+        flag: "🇮🇩",
+        title: "Rendang Daging Sapi Minang",
+        time: 180,
+        servings: 4,
+        image: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Dimasak perlahan selama berjam-jam di dalam santan kelapa tua dan rempah segar hingga kuahnya mengering menjadi bumbu dedak hitam gurih yang tahan disimpan berminggu-minggu tanpa pengawet.",
+        ingredients: [
+          { amount: 800, unit: "gram", name: "Daging sapi potong tebal melawan serat" },
+          { amount: 1200, unit: "ml", name: "Santan kental dari 2 butir kelapa tua" },
+          { amount: 120, unit: "gram", name: "Cabai merah, bawang merah, & bawang putih halus" },
+          { amount: 3, unit: "batang", name: "Serai geprek, lengkuas, & daun kunyit" },
+          { amount: 5, unit: "lembar", name: "Daun jeruk purut & 2 asam kandis" }
+        ],
+        steps: [
+          {
+            title: "Masak Santan & Rempah Aromatik",
+            text: "Rebus santan bersama bumbu halus, serai, daun kunyit, dan daun jeruk sambil terus diaduk perlahan agar santan tidak pecah.",
+            img: "https://images.unsplash.com/photo-1556911073-38141963c9e0?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Masukkan Daging Sapi hingga Menjadi Kalio",
+            text: "Masukkan potongan daging sapi, masak dengan api sedang hingga kuah menyusut kental kecokelatan dan mengeluarkan minyak alami.",
+            img: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Keringkan Bumbu dengan Api Kecil",
+            text: "Kecilkan api kompor, aduk terus hingga bumbu mengering dan berubah warna menjadi cokelat kehitaman yang meresap ke dalam daging.",
+            img: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 2. JEPANG
+      {
+        id: "food-japan",
+        country: "Jepang",
+        flag: "🇯🇵",
+        title: "Takoyaki Gurita Osaka",
+        time: 30,
+        servings: 3,
+        image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Bola-bola adonan tepung cair berkaldu dashi yang dipanggang di cetakan cekung khusus hingga renyah di luar namun lumer lembut di dalam, berisi potongan gurita kenyal dan taburan serutan ikan cakalang yang bergerak terkena uap panas.",
+        ingredients: [
+          { amount: 200, unit: "gram", name: "Tepung terigu protein sedang" },
+          { amount: 550, unit: "ml", name: "Kaldu ikan Dashi dingin & 2 butir telur" },
+          { amount: 150, unit: "gram", name: "Gurita rebus (Tako) potong dadu kecil" },
+          { amount: 2, unit: "batang", name: "Daun bawang iris tipis" },
+          { amount: 4, unit: "sdm", name: "Saus Takoyaki, Mayones Jepang, & Katsuobushi" }
+        ],
+        steps: [
+          {
+            title: "Buat Adonan Cair Kaldu Dashi",
+            text: "Kocok telur dan air kaldu dashi dingin, lalu masukkan tepung terigu sedikit demi sedikit hingga menjadi adonan yang encer.",
+            img: "https://images.unsplash.com/photo-1556911073-38141963c9e0?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Tuang ke Cetakan & Isi Potongan Gurita",
+            text: "Panaskan cetakan cekung Takoyaki yang diolesi minyak, tuang adonan hingga penuh meluber, lalu masukkan potongan gurita dan daun bawang.",
+            img: "https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Putar Bola Takoyaki & Beri Saus",
+            text: "Gunakan tusuk sate untuk membalik adonan hingga berbentuk bulat sempurna dan kecokelatan. Angkat dan beri saus takoyaki, mayones, serta katsuobushi.",
+            img: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 3. KOREA SELATAN
+      {
+        id: "food-korea",
+        country: "Korea Selatan",
+        flag: "🇰🇷",
+        title: "Tteokbokki Pedas Keju Mozzarella",
+        time: 25,
+        servings: 2,
+        image: "https://images.unsplash.com/photo-1583032015879-e50334f59e99?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Jajanan jalanan paling populer di Seoul berupa silinder kue beras (Garaetteok) yang sangat kenyal, dimasak dalam kuah kental pasta cabai fermentasi Gochujang dan ditutup lelehan keju mozzarella.",
+        ingredients: [
+          { amount: 300, unit: "gram", name: "Kue beras silinder Korea (Tteok)" },
+          { amount: 100, unit: "gram", name: "Odeng (otak-otak ikan lembaran) potong segitiga" },
+          { amount: 2, unit: "sdm", name: "Pasta cabai Gochujang & 1 sdm bubuk cabai Gochugaru" },
+          { amount: 350, unit: "ml", name: "Air kaldu ikan teri / dashi" },
+          { amount: 100, unit: "gram", name: "Keju Mozzarella parut & 1 butir telur rebus" }
+        ],
+        steps: [
+          {
+            title: "Didihkan Kuah Saus Gochujang",
+            text: "Campurkan air kaldu dengan pasta Gochujang, bubuk cabai, kecap asin, dan 1 sdm gula di wajan lalu masak hingga mendidih.",
+            img: "https://images.unsplash.com/photo-1583032015879-e50334f59e99?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Masak Kue Beras Tteok & Odeng",
+            text: "Masukkan kue beras Tteok dan lembaran Odeng ke dalam kuah mendidih, masak sambil diaduk agar tidak lengket hingga saus mengental.",
+            img: "https://images.unsplash.com/photo-1553163147-622ab57be1c9?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Taburi Keju Mozzarella hingga Lumer",
+            text: "Taburkan keju Mozzarella parut di atas permukaan Tteokbokki panas, tutup wajan 2 menit hingga keju meleleh sempurna.",
+            img: "https://images.unsplash.com/photo-1583032015879-e50334f59e99?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 4. THAILAND
+      {
+        id: "food-thailand",
+        country: "Thailand",
+        flag: "🇹🇭",
+        title: "Mango Sticky Rice (Khao Niao Mamuang)",
+        time: 35,
+        servings: 3,
+        image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Hidangan penutup khas Thailand yang memadukan beras ketan kukus hangat yang diresapi santan gurih-asin, disajikan berdampingan dengan potongan mangga matang manis dan taburan kacang hijau sangrai renyah.",
+        ingredients: [
+          { amount: 250, unit: "gram", name: "Beras ketan putih (rendam 2 jam)" },
+          { amount: 300, unit: "ml", name: "Santan kental & 2 lembar daun pandan" },
+          { amount: 4, unit: "sdm", name: "Gula pasir & 1/2 sdt garam halus" },
+          { amount: 2, unit: "buah", name: "Mangga Harum Manis matang kupas potong" },
+          { amount: 1, unit: "sdt", name: "Tepung maizena (untuk mengentalkan saus santan)" }
+        ],
+        steps: [
+          {
+            title: "Kukus Beras Ketan dengan Daun Pandan",
+            text: "Kukus beras ketan yang sudah direndam bersama daun pandan selama 25 menit hingga matang empuk dan harum.",
+            img: "https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Resapkan Santan Hangat ke Ketan",
+            text: "Rebus 200 ml santan dengan gula dan sedikit garam. Tuang ke ketan panas, aduk rata dan tutup 10 menit hingga santan terserap.",
+            img: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Sajikan dengan Mangga & Saus Vla Santan",
+            text: "Kentalkan sisa 100 ml santan dengan larutan maizena. Tata ketan bersama potongan mangga manis dan siram vla santan di atasnya.",
+            img: "https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 5. ITALIA
+      {
+        id: "food-italy",
+        country: "Italia",
+        flag: "🇮🇹",
+        title: "Pizza Margherita Klasik Napoli",
+        time: 40,
+        servings: 2,
+        image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Diciptakan di Napoli tahun 1889 untuk menghormati Ratu Margherita dengan topping yang melambangkan warna bendera nasional Italia: merah (tomat), putih (mozzarella segar), dan hijau (daun basil).",
+        ingredients: [
+          { amount: 250, unit: "gram", name: "Tepung terigu protein tinggi" },
+          { amount: 160, unit: "ml", name: "Air hangat, 1 sdt ragi instan, & minyak zaitun" },
+          { amount: 150, unit: "gram", name: "Saus tomat segar hancur (San Marzano)" },
+          { amount: 150, unit: "gram", name: "Keju Mozzarella segar iris bulat" },
+          { amount: 8, unit: "lembar", name: "Daun Basil segar" }
+        ],
+        steps: [
+          {
+            title: "Uleni & Pipihkan Adonan Pizza",
+            text: "Uleni tepung, air hangat, ragi, dan garam hingga elastis. Diamkan mengembang, lalu rentangkan dengan tangan membentuk bulatan tipis.",
+            img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Oleskan Saus Tomat & Keju Mozzarella",
+            text: "Ratakan saus tomat segar di permukaan adonan, tata potongan keju Mozzarella dan kucuri sedikit minyak zaitun.",
+            img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Panggang Suhu Tinggi & Beri Daun Basil",
+            text: "Panggang dalam oven suhu tertinggi (240°C) selama 10-12 menit hingga pinggiran roti berbintik kecokelatan, lalu taburi daun basil segar.",
+            img: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 6. MEKSIKO
+      {
+        id: "food-mexico",
+        country: "Meksiko",
+        flag: "🇲🇽",
+        title: "Tacos Carne Asada & Salsa Segar",
+        time: 25,
+        servings: 3,
+        image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Menggunakan lembaran tortilla dari jagung masa tradisional yang diisi daging sapi panggang bumbu jintan-jeruk nipis, dipadukan dengan kesegaran tomat mentah cincang dan daun ketumbar.",
+        ingredients: [
+          { amount: 6, unit: "lembar", name: "Kulit Tortilla jagung Meksiko" },
+          { amount: 350, unit: "gram", name: "Daging sapi sirloin potong dadu kecil" },
+          { amount: 1, unit: "sdm", name: "Bubuk jintan, paprika, & bawang putih" },
+          { amount: 2, unit: "buah", name: "Tomat merah & bawang ungu potong dadu" },
+          { amount: 2, unit: "buah", name: "Jeruk nipis & daun ketumbar cincang" }
+        ],
+        steps: [
+          {
+            title: "Panggang Daging Sapi Bumbu Rempah",
+            text: "Lumuri daging sapi dengan jintan, paprika, bawang putih, dan perasan jeruk nipis. Masak di wajan panas hingga matang kecokelatan.",
+            img: "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Buat Acar Salsa Pico de Gallo",
+            text: "Campurkan potongan dadu tomat segar, bawang merah ungu, daun ketumbar, sedikit garam, dan air jeruk nipis.",
+            img: "https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Hangatkan Tortilla & Susun Taco",
+            text: "Hangatkan kulit tortilla sebentar di teflon tanpa minyak, isi dengan daging sapi panggang dan taburi salsa segar di atasnya.",
+            img: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 7. TURKI
+      {
+        id: "food-turkey",
+        country: "Turki",
+        flag: "🇹🇷",
+        title: "Iskender Kebab Saus Mentega & Yogurt",
+        time: 35,
+        servings: 3,
+        image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Kebab unik dari kota Bursa yang menyajikan kontras suhu di satu piring: irisan tipis daging sapi panas di atas potongan roti pita, disiram saus tomat hangat, lelehan mentega mendesis, dan yogurt dingin.",
+        ingredients: [
+          { amount: 450, unit: "gram", name: "Daging sapi has dalam iris sangat tipis" },
+          { amount: 3, unit: "lembar", name: "Roti Pita potong kotak-kotak" },
+          { amount: 200, unit: "ml", name: "Saus tomat halus berbumbu oregano" },
+          { amount: 150, unit: "gram", name: "Greek Yogurt kental dingin" },
+          { amount: 3, unit: "sdm", name: "Mentega tawar (lelehkan hingga berbuih)" }
+        ],
+        steps: [
+          {
+            title: "Panggang Roti Pita & Irisan Daging Tipis",
+            text: "Panggang potongan roti pita hingga renyah. Masak irisan tipis daging sapi berbumbu bawang putih dan oregano di teflon panas.",
+            img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Panaskan Saus Tomat & Lelehkan Mentega",
+            text: "Masak saus tomat halus hingga mendidih hangat, dan lelehkan mentega di panci kecil hingga beraroma gurih.",
+            img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Susun di Piring & Siram Mentega Panas",
+            text: "Tata roti pita di dasar piring, tumpuk dengan daging panggang, siram saus tomat, taruh yogurt dingin di pinggir, lalu kucurkan mentega panas.",
+            img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 8. SPANYOL
+      {
+        id: "food-spain",
+        country: "Spanyol",
+        flag: "🇪🇸",
+        title: "Churros con Chocolate Kental Madrid",
+        time: 25,
+        servings: 4,
+        image: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Sarapan khas kota Madrid berupa stik adonan goreng berbentuk bintang berulir yang garing di luar, dibalut gula kayu manis dan dicelupkan ke dalam cangkir cokelat hitam panas sepekat puding.",
+        ingredients: [
+          { amount: 250, unit: "ml", name: "Air & 50 gram mentega tawar" },
+          { amount: 150, unit: "gram", name: "Tepung terigu & 1 butir telur ayam" },
+          { amount: 80, unit: "gram", name: "Gula pasir campur 1 sdt kayu manis bubuk" },
+          { amount: 150, unit: "gram", name: "Cokelat hitam (Dark Chocolate) cincang" },
+          { amount: 250, unit: "ml", name: "Susu cair full cream & 1 sdt maizena" }
+        ],
+        steps: [
+          {
+            title: "Masak Adonan Tepung Mentega",
+            text: "Rebus air dan mentega hingga mendidih, kecilkan api lalu masukkan tepung terigu dan aduk cepat hingga kalis. Setelah hangat, campurkan telur.",
+            img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Semprotkan Spuit Bintang & Goreng Garing",
+            text: "Masukkan adonan ke plastik segitiga berspuit bintang, semprotkan memanjang ke minyak panas dan goreng hingga keemasan lalu balur gula kayu manis.",
+            img: "https://images.unsplash.com/photo-1624371414361-e670edf4898d?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Buat Cocolan Cokelat Panas Kental",
+            text: "Panaskan susu cair dengan maizena, masukkan potongan cokelat hitam dan aduk hingga meleleh kental mengkilap di dalam cangkir.",
+            img: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 9. GEORGIA
+      {
+        id: "food-georgia",
+        country: "Georgia",
+        flag: "🇬🇪",
+        title: "Khachapuri (Roti Perahu Keju & Telur)",
+        time: 45,
+        servings: 2,
+        image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Roti tradisional Georgia yang dibentuk menyerupai perahu layar, bagian tengahnya dipenuhi keju leleh mendidih lalu diberi kuning telur mentah dan mentega yang diaduk langsung dengan sobekan roti.",
+        ingredients: [
+          { amount: 250, unit: "gram", name: "Tepung terigu protein tinggi" },
+          { amount: 150, unit: "ml", name: "Susu hangat & 1 sdt ragi instan" },
+          { amount: 200, unit: "gram", name: "Keju Mozzarella parut & 80g keju Feta" },
+          { amount: 2, unit: "butir", name: "Kuning telur ayam segar" },
+          { amount: 2, unit: "sdm", name: "Mentega tawar" }
+        ],
+        steps: [
+          {
+            title: "Bentuk Adonan Menyerupai Perahu",
+            text: "Pipihkan adonan roti yang sudah mengembang menjadi bentuk oval, gulung kedua sisinya dan pilin ujung-ujungnya seperti perahu.",
+            img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Isi Keju Penuh & Panggang di Oven",
+            text: "Isi bagian tengah perahu dengan campuran keju Mozzarella dan Feta, lalu panggang di oven suhu 220°C selama 15 menit hingga roti kecokelatan.",
+            img: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Taruh Kuning Telur di Atas Keju Panas",
+            text: "Keluarkan roti dari oven, letakkan kuning telur dan sepotong mentega tepat di tengah keju yang masih mendidih, lalu sajikan hangat.",
+            img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      },
+
+      // 10. PERU
+      {
+        id: "food-peru",
+        country: "Peru",
+        flag: "🇵🇪",
+        title: "Ceviche Ikan Masak Jeruk Nipis",
+        time: 20,
+        servings: 2,
+        image: "https://images.unsplash.com/photo-1535399831218-d5bd36d1a6b3?auto=format&fit=crop&w=900&q=80",
+        uniqueFact: "Sangat unik karena daging ikan laut segar sama sekali tidak dimasak di atas api kompor, melainkan matang secara alami berkat reaksi asam sitrat dari rendaman air perasan jeruk nipis segar.",
+        ingredients: [
+          { amount: 400, unit: "gram", name: "Fillet ikan kakap putih segar (kualitas sashimi)" },
+          { amount: 120, unit: "ml", name: "Air perasan jeruk nipis segar dingin" },
+          { amount: 1, unit: "buah", name: "Bawang merah ungu iris tipis" },
+          { amount: 2, unit: "buah", name: "Cabai merah cincang & daun ketumbar" },
+          { amount: 150, unit: "gram", name: "Ubi jalar manis rebus potong tebal" }
+        ],
+        steps: [
+          {
+            title: "Potong Dadu Ikan Segar Dingin",
+            text: "Potong fillet ikan kakap menjadi dadu ukuran 2 cm dan tempatkan di dalam mangkuk yang dingin.",
+            img: "https://images.unsplash.com/photo-1535399831218-d5bd36d1a6b3?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Rendam dengan Air Jeruk Nipis (Leche de Tigre)",
+            text: "Beri garam, cabai cincang, dan tuang perasan jeruk nipis hingga ikan terendam. Diamkan 10 menit hingga warna ikan berubah putih matang.",
+            img: "https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f?auto=format&fit=crop&w=800&q=80"
+          },
+          {
+            title: "Campur Bawang Ungu & Sajikan dengan Ubi",
+            text: "Masukkan irisan bawang merah ungu dan daun ketumbar, aduk rata lalu sajikan bersama potongan ubi jalar manis rebus.",
+            img: "https://images.unsplash.com/photo-1535399831218-d5bd36d1a6b3?auto=format&fit=crop&w=800&q=80"
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       LOGIKA WEB SEDERHANA & ANTI ERROR
+       ========================================================================= */
+    const STORAGE_KEY = "seleraku_10_negara_v1";
+    const FAV_KEY = "seleraku_fav_10_v1";
+
+    let recipes = [];
+    let favorites = [];
+    let selectedCountry = "all";
+    let showFavOnly = false;
+    let activeRecipe = null;
+    let currentServings = 2;
+
+    function initApp() {
+      // Muat data resep
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        recipes = saved ? JSON.parse(saved) : [...TEN_COUNTRY_FOODS];
+        if (!recipes.length) recipes = [...TEN_COUNTRY_FOODS];
+      } catch {
+        recipes = [...TEN_COUNTRY_FOODS];
+      }
+
+      // Muat favorit
+      try {
+        const savedFav = localStorage.getItem(FAV_KEY);
+        favorites = savedFav ? JSON.parse(savedFav) : [];
+      } catch {
+        favorites = [];
+      }
+
+      renderAll();
+    }
+
+    function showToast(text) {
+      const t = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = text;
+      t.classList.remove("translate-y-20", "opacity-0");
+      t.classList.add("translate-y-0", "opacity-100");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add("translate-y-20", "opacity-0");
+        t.classList.remove("translate-y-0", "opacity-100");
+      }, 2500);
+    }
+
+    function renderAll() {
+      renderCountryButtons();
+      renderCards();
+      document.getElementById("fav-count").textContent = favorites.length;
+    }
+
+    // 1. Render Tombol Bendera Negara
+    function renderCountryButtons() {
+      const box = document.getElementById("country-buttons");
+      let html = `
+        <button type="button" onclick="selectCountry('all')" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${selectedCountry === 'all' && !showFavOnly ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900 shadow' : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800'}">
+          🌍 Semua Negara (${recipes.length})
+        </button>
+      `;
+
+      recipes.forEach(r => {
+        const isActive = selectedCountry === r.country && !showFavOnly;
+        html += `
+          <button type="button" onclick="selectCountry('${r.country}')" class="px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all ${isActive ? 'bg-brand-500 text-white shadow' : 'bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-brand-500'}">
+            ${r.flag} ${r.country}
+          </button>
+        `;
+      });
+
+      box.innerHTML = html;
+    }
+
+    function selectCountry(country) {
+      selectedCountry = country;
+      showFavOnly = false;
+      renderAll();
+    }
+
+    function resetFilter() {
+      selectedCountry = "all";
+      showFavOnly = false;
+      document.getElementById("search-input").value = "";
+      renderAll();
+    }
+
+    function toggleFavView() {
+      showFavOnly = !showFavOnly;
+      selectedCountry = "all";
+      renderAll();
+      if (showFavOnly) showToast("Menampilkan makanan favorit Anda");
+    }
+
+    // 2. Render Kartu Makanan
+    function renderCards() {
+      const grid = document.getElementById("recipes-grid");
+      const emptyBox = document.getElementById("empty-box");
+      const query = document.getElementById("search-input").value.toLowerCase().trim();
+
+      const filtered = recipes.filter(r => {
+        const matchCountry = selectedCountry === "all" || r.country === selectedCountry;
+        const matchFav = !showFavOnly || favorites.includes(r.id);
+        const matchSearch = !query ||
+          r.title.toLowerCase().includes(query) ||
+          r.country.toLowerCase().includes(query) ||
+          r.uniqueFact.toLowerCase().includes(query);
+
+        return matchCountry && matchFav && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyBox.classList.remove("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+      grid.innerHTML = filtered.map(r => {
+        const isFav = favorites.includes(r.id);
+        return `
+          <article onclick="openRecipeModal('${r.id}')" class="cursor-pointer group bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col hover:-translate-y-1">
+            <div class="relative aspect-[4/3] bg-stone-200 dark:bg-stone-800 overflow-hidden">
+              <img 
+                src="${r.image}" 
+                alt="${r.title}" 
+                loading="lazy"
+                onerror="this.src='https://placehold.co/600x450/292524/FFFFFF?text=Foto+Kuliner'"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              >
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-stone-900/90 text-white text-xs font-bold backdrop-blur-sm shadow">
+                ${r.flag} ${r.country}
+              </span>
+              <button 
+                type="button" 
+                onclick="event.stopPropagation(); toggleFav('${r.id}')" 
+                class="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-sm shadow ${isFav ? 'bg-rose-500 text-white' : 'bg-white/90 text-stone-700'}"
+                title="Simpan Favorit"
+              >
+                ${isFav ? '❤️' : '🤍'}
+              </button>
+              <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl bg-black/70 text-white text-[11px] font-bold">
+                ⏱️ ${r.time} Menit • ${r.steps.length} Langkah
+              </span>
+            </div>
+
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div class="space-y-1.5">
+                <h3 class="font-serif text-lg font-bold text-stone-900 dark:text-white group-hover:text-brand-500 transition-colors">
+                  ${r.title}
+                </h3>
+                <p class="text-xs text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed">
+                  ${r.uniqueFact}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
+                <span class="text-xs text-stone-400 font-semibold">🍽️ ${r.servings} Porsi</span>
+                <span class="px-4 py-1.5 rounded-xl bg-brand-50 dark:bg-stone-800 group-hover:bg-brand-500 group-hover:text-white text-brand-600 dark:text-brand-400 text-xs font-bold transition-colors">
+                  Lihat Cara Buat →
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleFav(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(item => item !== id);
+        showToast("Dihapus dari Favorit");
+      } else {
+        favorites.push(id);
+        showToast("❤️ Disimpan ke Favorit!");
+      }
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(favorites)); } catch {}
+      renderAll();
+    }
+
+    // 3. Buka Detail Resep & Cara Membuat
+    function openRecipeModal(id) {
+      const rec = recipes.find(r => r.id === id);
+      if (!rec) return;
+      activeRecipe = rec;
+      currentServings = rec.servings || 2;
+
+      document.getElementById("detail-country").textContent = `${rec.flag} Negara: ${rec.country}`;
+      document.getElementById("detail-time").textContent = `⏱️ Waktu Masak: ${rec.time} Menit`;
+      document.getElementById("detail-img").src = rec.image;
+      document.getElementById("detail-title").textContent = rec.title;
+      document.getElementById("detail-unique").textContent = rec.uniqueFact;
+
+      renderDetailIngredients();
+      renderDetailSteps();
+
+      document.getElementById("recipe-modal").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeRecipeModal() {
+      document.getElementById("recipe-modal").classList.add("hidden");
+      document.body.style.overflow = "auto";
+    }
+
+    function changePortion(delta) {
+      if (!activeRecipe) return;
+      const next = currentServings + delta;
+      if (next >= 1 && next <= 20) {
+        currentServings = next;
+        renderDetailIngredients();
+      }
+    }
+
+    function renderDetailIngredients() {
+      if (!activeRecipe) return;
+      document.getElementById("detail-portion").textContent = `${currentServings} Porsi`;
+      const ratio = currentServings / (activeRecipe.servings || 2);
+
+      document.getElementById("detail-ingredients").innerHTML = activeRecipe.ingredients.map((ing, i) => {
+        let amt = "";
+        if (typeof ing.amount === "number" && ing.amount > 0) {
+          const scaled = ing.amount * ratio;
+          amt = Number.isInteger(scaled) ? scaled : scaled.toFixed(1);
+        }
+        return `
+          <li class="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/60 dark:border-stone-800 flex items-start gap-2.5">
+            <input type="checkbox" id="chk-${i}" class="ingredient-check mt-1 w-4 h-4 accent-brand-500 cursor-pointer">
+            <label for="chk-${i}" class="flex-1 cursor-pointer select-none">
+              <strong class="text-stone-900 dark:text-white">${amt ? amt + ' ' : ''}${ing.unit ? ing.unit + ' ' : ''}</strong>
+              <span>${ing.name}</span>
+            </label>
+          </li>
+        `;
+      }).join("");
+    }
+
+    function renderDetailSteps() {
+      if (!activeRecipe) return;
+      document.getElementById("detail-steps").innerHTML = activeRecipe.steps.map((s, idx) => `
+        <div class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/40 border border-stone-200 dark:border-stone-800 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-brand-500 text-white font-bold text-xs flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <h4 class="font-bold text-sm sm:text-base text-stone-900 dark:text-white">${s.title}</h4>
+          </div>
+          <div class="rounded-xl overflow-hidden aspect-video sm:aspect-[21/9] bg-stone-200 dark:bg-stone-800">
+            <img src="${s.img}" alt="${s.title}" loading="lazy" onerror="this.src='https://placehold.co/800x400/292524/FFFFFF?text=Langkah+Memasak'" class="w-full h-full object-cover">
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">${s.text}</p>
+        </div>
+      `).join("");
+    }
+
+    function openRandomRecipe() {
+      const randomItem = recipes[Math.floor(Math.random() * recipes.length)];
+      if (randomItem) {
+        openRecipeModal(randomItem.id);
+        showToast(`🎲 Terpilih: ${randomItem.title} (${randomItem.country})`);
+      }
+    }
+
+    // 4. Tambah Makanan Baru
+    function openAddModal() {
+      document.getElementById("add-modal").classList.remove("hidden");
+    }
+
+    function closeAddModal() {
+      document.getElementById("add-modal").classList.add("hidden");
+    }
+
+    function saveNewRecipe(e) {
+      e.preventDefault();
+      const title = document.getElementById("add-title").value.trim();
+      const country = document.getElementById("add-country").value.trim();
+      const flag = document.getElementById("add-flag").value.trim() || "🌍";
+      const time = parseInt(document.getElementById("add-time").value, 10) || 30;
+      const servings = parseInt(document.getElementById("add-servings").value, 10) || 2;
+      const image = document.getElementById("add-img").value.trim() || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80";
+      const uniqueFact = document.getElementById("add-unique").value.trim();
+
+      const ingredients = document.getElementById("add-ing").value.split("\n").map(line => {
+        const t = line.trim();
+        if (!t) return null;
+        const m = t.match(/^([\d.,]+)\s*([a-zA-Z]+)?\s+(.+)$/);
+        if (m) return { amount: parseFloat(m[1]), unit: m[2] || "", name: m[3] };
+        return { amount: 0, unit: "", name: t };
+      }).filter(Boolean);
+
+      const steps = document.getElementById("add-steps").value.split("\n").map((line, i) => {
+        const t = line.trim();
+        if (!t) return null;
+        return {
+          title: `Langkah ${i + 1}`,
+          text: t,
+          img: image
+        };
+      }).filter(Boolean);
+
+      recipes.unshift({
+        id: "custom-" + Date.now(),
+        country,
+        flag,
+        title,
+        time,
+        servings,
+        image,
+        uniqueFact,
+        ingredients,
+        steps
+      });
+
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes)); } catch {}
+      closeAddModal();
+      e.target.reset();
+      renderAll();
+      showToast("✅ Makanan baru berhasil ditambahkan!");
+    }
+
+    // 5. Mode Gelap / Terang
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle("dark");
+    }
+
+    // Jalankan saat halaman selesai dimuat
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
